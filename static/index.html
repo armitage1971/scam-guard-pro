@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Scam-Guard Pro</title>
+<link rel="manifest" href="/manifest.json"/>
+<meta name="theme-color" content="#00d4ff"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Exo+2:wght@300;400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+:root {
+  --bg:        #070b14;
+  --bg2:       #0d1426;
+  --bg3:       #111827;
+  --border:    #1e3a5f;
+  --cyan:      #00d4ff;
+  --cyan2:     #0ea5e9;
+  --green:     #00ff9d;
+  --yellow:    #fbbf24;
+  --red:       #ff3b5c;
+  --text:      #c8d8f0;
+  --muted:     #4a6080;
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-hd:   'Rajdhani', sans-serif;
+  --font-body: 'Exo 2', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Grid-Hintergrund ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,212,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Scan-Linie Animation ── */
+@keyframes scanline {
+  0%   { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+.scanline {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  animation: scanline 4s linear infinite;
+  opacity: .3;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ── Header ── */
+header {
+  position: relative; z-index: 10;
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(0,212,255,.06) 0%, transparent 100%);
+  display: flex; align-items: center; gap: 1rem;
+}
+.logo-icon {
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, var(--cyan), #0052ff);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+  box-shadow: 0 0 20px rgba(0,212,255,.4);
+}
+.logo-text h1 {
+  font-family: var(--font-hd);
+  font-size: 1.8rem; font-weight: 700;
+  letter-spacing: .1em;
+  background: linear-gradient(90deg, var(--cyan), #fff);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.logo-text p {
+  font-size: .75rem; color: var(--muted);
+  font-family: var(--font-mono); letter-spacing: .05em;
+}
+.status-dot {
+  margin-left: auto;
+  display: flex; align-items: center; gap: .5rem;
+  font-size: .8rem; color: var(--green); font-family: var(--font-mono);
+}
+.status-dot::before {
+  content: '';
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: blink 1.5s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* ── Main ── */
+main {
+  position: relative; z-index: 5;
+  max-width: 900px; margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+/* ── Input Section ── */
+.input-section {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.8rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 0 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.03);
+}
+.input-label {
+  font-family: var(--font-mono);
+  font-size: .8rem; color: var(--cyan);
+  letter-spacing: .1em; text-transform: uppercase;
+  margin-bottom: .75rem;
+  display: flex; align-items: center; gap: .5rem;
+}
+.input-row {
+  display: flex; gap: .75rem;
+}
+#url-input {
+  flex: 1;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: .9rem 1.2rem;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: .95rem;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+#url-input:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(0,212,255,.15);
+}
+#url-input::placeholder { color: var(--muted); }
+
+#scan-btn {
+  background: linear-gradient(135deg, var(--cyan), #0052ff);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: .9rem 1.8rem;
+  font-family: var(--font-hd);
+  font-size: 1rem; font-weight: 700;
+  letter-spacing: .05em;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .2s;
+  white-space: nowrap;
+  display: flex; align-items: center; gap: .5rem;
+}
+#scan-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(0,212,255,.35);
+}
+#scan-btn:active { transform: translateY(0); }
+#scan-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+/* ── Loader ── */
+#loader {
+  display: none;
+  text-align: center;
+  padding: 2rem;
+  font-family: var(--font-mono);
+  color: var(--cyan);
+  font-size: .9rem;
+}
+.spinner {
+  width: 48px; height: 48px;
+  border: 3px solid var(--border);
+  border-top-color: var(--cyan);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+  margin: 0 auto 1rem;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Ampel ── */
+#ampel-section {
+  display: none;
+  text-align: center;
+  margin-bottom: 2rem;
+}
+.ampel-container {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2rem 3rem;
+  position: relative;
+  overflow: hidden;
+}
+.ampel-container::before {
+  content: '';
+  position: absolute; inset: 0;
+  opacity: .1;
+  border-radius: 20px;
+}
+.ampel-container.rot::before  { background: var(--red); }
+.ampel-container.gelb::before { background: var(--yellow); }
+.ampel-container.gruen::before{ background: var(--green); }
+
+.ampel-icon {
+  font-size: 4rem;
+  margin-bottom: .5rem;
+  filter: drop-shadow(0 0 20px currentColor);
+}
+.ampel-container.rot  .ampel-icon { color: var(--red);    animation: pulse-red 1s ease-in-out infinite; }
+.ampel-container.gelb .ampel-icon { color: var(--yellow); animation: pulse-yellow 2s ease-in-out infinite; }
+.ampel-container.gruen.ampel-icon { color: var(--green);  }
+
+@keyframes pulse-red    { 0%,100%{filter:drop-shadow(0 0 15px var(--red))} 50%{filter:drop-shadow(0 0 35px var(--red))} }
+@keyframes pulse-yellow { 0%,100%{filter:drop-shadow(0 0 15px var(--yellow))} 50%{filter:drop-shadow(0 0 30px var(--yellow))} }
+
+.ampel-label {
+  font-family: var(--font-hd);
+  font-size: 2rem; font-weight: 700;
+  letter-spacing: .1em;
+  margin-bottom: .25rem;
+}
+.ampel-container.rot  .ampel-label { color: var(--red); }
+.ampel-container.gelb .ampel-label { color: var(--yellow); }
+.ampel-container.gruen .ampel-label{ color: var(--green); }
+
+.ampel-sub {
+  font-size: .85rem; color: var(--muted);
+  font-family: var(--font-mono);
+}
+.score-bar-wrap {
+  width: 200px; margin-top: 1rem;
+}
+.score-bar-bg {
+  height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden;
+}
+.score-bar-fill {
+  height: 100%; border-radius: 3px;
+  transition: width 1s cubic-bezier(.4,0,.2,1);
+}
+.ampel-container.rot  .score-bar-fill { background: var(--red); }
+.ampel-container.gelb .score-bar-fill { background: var(--yellow); }
+.ampel-container.gruen .score-bar-fill{ background: var(--green); }
+.score-label {
+  font-family: var(--font-mono); font-size: .75rem;
+  color: var(--muted); text-align: right; margin-top: .3rem;
+}
+
+/* ── Warn-Liste ── */
+.warn-list {
+  margin-top: 1rem; text-align: left;
+  width: 100%; max-width: 420px;
+}
+.warn-item {
+  display: flex; align-items: flex-start; gap: .5rem;
+  font-size: .82rem; margin-bottom: .35rem;
+  padding: .4rem .6rem;
+  background: rgba(0,0,0,.3);
+  border-radius: 6px;
+  border-left: 2px solid;
+}
+.ampel-container.rot  .warn-item { border-color: var(--red);    color: #ffb0bc; }
+.ampel-container.gelb .warn-item { border-color: var(--yellow); color: #fde68a; }
+.ampel-container.gruen .warn-item{ border-color: var(--green);  color: #a7f3d0; }
+
+/* ── Ergebnis-Karten ── */
+#karten-section { display: none; }
+.karten-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.karte {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.2rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .2s, transform .15s;
+}
+.karte:hover {
+  border-color: rgba(0,212,255,.3);
+  transform: translateY(-2px);
+}
+.karte::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--cyan), transparent);
+  opacity: .5;
+}
+.karte-header {
+  display: flex; align-items: center; gap: .6rem;
+  margin-bottom: 1rem;
+}
+.karte-icon {
+  width: 32px; height: 32px;
+  background: rgba(0,212,255,.1);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--cyan); font-size: .9rem;
+}
+.karte-titel {
+  font-family: var(--font-hd); font-weight: 700;
+  font-size: 1rem; letter-spacing: .05em; color: #fff;
+}
+.karte-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: .35rem 0;
+  border-bottom: 1px solid rgba(255,255,255,.04);
+  font-size: .83rem;
+}
+.karte-row:last-child { border-bottom: none; }
+.karte-key { color: var(--muted); font-family: var(--font-mono); font-size: .75rem; }
+.karte-val { color: var(--text); font-weight: 600; text-align: right; max-width: 60%; word-break: break-all; }
+.badge {
+  display: inline-block; padding: .15rem .5rem;
+  border-radius: 4px; font-size: .7rem; font-weight: 700;
+  font-family: var(--font-mono);
+}
+.badge-ok  { background: rgba(0,255,157,.15); color: var(--green); }
+.badge-warn{ background: rgba(251,191,36,.15); color: var(--yellow); }
+.badge-err { background: rgba(255,59,92,.15);  color: var(--red); }
+
+/* ── Recherche-Buttons ── */
+.recherche-section {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.2rem;
+  margin-bottom: 1.5rem;
+}
+.recherche-titel {
+  font-family: var(--font-hd); font-size: 1rem; font-weight: 700;
+  letter-spacing: .05em; color: #fff;
+  margin-bottom: 1rem;
+  display: flex; align-items: center; gap: .5rem;
+}
+.recherche-titel i { color: var(--cyan); }
+.btn-grid {
+  display: flex; flex-wrap: wrap; gap: .75rem;
+}
+.btn-ext {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .6rem 1.1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text);
+  font-family: var(--font-body); font-size: .85rem; font-weight: 600;
+  text-decoration: none;
+  transition: border-color .2s, background .2s, color .2s;
+  cursor: pointer;
+}
+.btn-ext:hover {
+  border-color: var(--cyan);
+  background: rgba(0,212,255,.08);
+  color: var(--cyan);
+}
+.btn-ext i { font-size: .9rem; }
+
+/* ── Footer ── */
+footer {
+  position: relative; z-index: 5;
+  text-align: center;
+  padding: 1.5rem;
+  color: var(--muted);
+  font-size: .75rem; font-family: var(--font-mono);
+  border-top: 1px solid var(--border);
+}
+
+/* ── Error Box ── */
+.error-box {
+  display: none;
+  background: rgba(255,59,92,.1);
+  border: 1px solid rgba(255,59,92,.3);
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+  color: #ff8a9e;
+  font-family: var(--font-mono); font-size: .85rem;
+  margin-bottom: 1.5rem;
+}
+</style>
+</head>
+<body>
+
+<div class="scanline"></div>
+
+<header>
+  <div class="logo-icon"><i class="fas fa-shield-halved"></i></div>
+  <div class="logo-text">
+    <h1>SCAM-GUARD PRO</h1>
+    <p>// URL-ANALYSE &amp; BETRUGS-ERKENNUNG v2.0</p>
+  </div>
+  <div class="status-dot">SYSTEM AKTIV</div>
+</header>
+
+<main>
+
+  <!-- Input -->
+  <div class="input-section">
+    <div class="input-label">
+      <i class="fas fa-terminal"></i> ZIEL-URL EINGEBEN
+    </div>
+    <div class="input-row">
+      <input id="url-input" type="text"
+        placeholder="https://beispiel-trading-plattform.com"
+        autocomplete="off" spellcheck="false"/>
+      <button id="scan-btn" onclick="startScan()">
+        <i class="fas fa-radar"></i> SCANNEN
+      </button>
+    </div>
+  </div>
+
+  <!-- Fehler -->
+  <div id="error-box" class="error-box"></div>
+
+  <!-- Loader -->
+  <div id="loader">
+    <div class="spinner"></div>
+    <div id="loader-text">Analysiere Domain …</div>
+  </div>
+
+  <!-- Ampel -->
+  <div id="ampel-section">
+    <div id="ampel-container" class="ampel-container">
+      <div class="ampel-icon" id="ampel-icon">🔴</div>
+      <div class="ampel-label" id="ampel-label">GEFÄHRLICH</div>
+      <div class="ampel-sub" id="ampel-sub">Risiko-Score: 0/100</div>
+      <div class="score-bar-wrap">
+        <div class="score-bar-bg">
+          <div class="score-bar-fill" id="score-fill" style="width:0%"></div>
+        </div>
+        <div class="score-label" id="score-label">0 / 100</div>
+      </div>
+      <div class="warn-list" id="warn-list"></div>
+    </div>
+  </div>
+
+  <!-- Scam-Beschreibung -->
+  <div id="beschreibung-section" style="display:none; margin-bottom:1.5rem;">
+    <div style="
+      background: rgba(255,59,92,.07);
+      border: 1px solid rgba(255,59,92,.35);
+      border-radius: 14px;
+      padding: 1.4rem 1.6rem;
+    ">
+      <div style="display:flex; align-items:center; gap:.6rem; margin-bottom:1rem;">
+        <span style="font-size:1.4rem;">🚨</span>
+        <span id="beschr-titel" style="
+          font-family: var(--font-hd); font-size:1.15rem; font-weight:700;
+          color: var(--red); letter-spacing:.05em;
+        "></span>
+      </div>
+      <p id="beschr-was" style="
+        font-size:.88rem; color:#ffb0bc; margin-bottom:1rem; line-height:1.6;
+      "></p>
+      <div style="margin-bottom:1rem;">
+        <div style="
+          font-family:var(--font-mono); font-size:.75rem; color:var(--muted);
+          text-transform:uppercase; letter-spacing:.08em; margin-bottom:.5rem;
+        ">So läuft der Betrug ab:</div>
+        <ol id="beschr-wie" style="
+          padding-left:1.2rem; color:#ffb0bc; font-size:.85rem; line-height:1.8;
+        "></ol>
+      </div>
+      <div style="
+        background: rgba(0,0,0,.3); border-radius:8px; padding:.7rem 1rem;
+        border-left: 3px solid var(--red);
+        font-size:.82rem; color:#ff8a9e; font-family:var(--font-mono);
+      ">
+        <i class="fas fa-circle-info" style="margin-right:.4rem;"></i>
+        <span id="beschr-hinweis"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Karten -->
+  <div id="karten-section">
+
+    <div class="karten-grid">
+
+      <!-- WHOIS -->
+      <div class="karte">
+        <div class="karte-header">
+          <div class="karte-icon"><i class="fas fa-calendar-days"></i></div>
+          <div class="karte-titel">WHOIS / DOMAIN</div>
+        </div>
+        <div id="whois-karte"></div>
+      </div>
+
+      <!-- IP -->
+      <div class="karte">
+        <div class="karte-header">
+          <div class="karte-icon"><i class="fas fa-server"></i></div>
+          <div class="karte-titel">SERVER / IP</div>
+        </div>
+        <div id="ip-karte"></div>
+      </div>
+
+      <!-- Impressum -->
+      <div class="karte">
+        <div class="karte-header">
+          <div class="karte-icon"><i class="fas fa-file-shield"></i></div>
+          <div class="karte-titel">IMPRESSUM</div>
+        </div>
+        <div id="impressum-karte"></div>
+      </div>
+
+      <!-- Scam-Check -->
+      <div class="karte">
+        <div class="karte-header">
+          <div class="karte-icon"><i class="fas fa-bug"></i></div>
+          <div class="karte-titel">SCAM-MUSTER</div>
+        </div>
+        <div id="scam-karte"></div>
+      </div>
+
+    </div>
+
+    <!-- Recherche -->
+    <div class="recherche-section">
+      <div class="recherche-titel"><i class="fas fa-magnifying-glass"></i> WEITERE RECHERCHE</div>
+      <div class="btn-grid" id="recherche-btns"></div>
+    </div>
+
+  </div><!-- /karten-section -->
+
+</main>
+
+<footer>
+  Scam-Guard Pro © 2025 &nbsp;·&nbsp; Alle Angaben ohne Gewähr &nbsp;·&nbsp;
+  Kein Ersatz für offizielle Behörden-Auskunft
+</footer>
+
+<script>
+// PWA Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+
+const loaderTexte = [
+  'WHOIS-Daten abrufen …',
+  'IP-Standort ermitteln …',
+  'Impressum prüfen …',
+  'Scam-Muster abgleichen …',
+  'Risiko-Score berechnen …',
+];
+
+let loaderInterval;
+
+function startLoader() {
+  let i = 0;
+  const el = document.getElementById('loader-text');
+  el.textContent = loaderTexte[0];
+  loaderInterval = setInterval(() => {
+    i = (i + 1) % loaderTexte.length;
+    el.textContent = loaderTexte[i];
+  }, 1800);
+}
+
+function stopLoader() {
+  clearInterval(loaderInterval);
+}
+
+function row(key, val, badge = null) {
+  const b = badge ? `<span class="badge badge-${badge}">${val}</span>` : `<span class="karte-val">${val}</span>`;
+  return `<div class="karte-row"><span class="karte-key">${key}</span>${b}</div>`;
+}
+
+function alterText(tage) {
+  if (tage === null) return '—';
+  if (tage < 30) return `${tage} Tage ⚠️`;
+  if (tage < 365) return `${Math.round(tage/30)} Monate`;
+  return `${(tage/365).toFixed(1)} Jahre`;
+}
+
+function renderAmpel(risiko) {
+  const s = risiko.stufe; // ROT, GELB, GRUEN
+  const container = document.getElementById('ampel-container');
+  const icon  = document.getElementById('ampel-icon');
+  const label = document.getElementById('ampel-label');
+  const sub   = document.getElementById('ampel-sub');
+  const fill  = document.getElementById('score-fill');
+  const slbl  = document.getElementById('score-label');
+  const wl    = document.getElementById('warn-list');
+
+  container.className = 'ampel-container ' + s.toLowerCase();
+
+  if (s === 'ROT') {
+    icon.textContent = '🚨';
+    label.textContent = 'GEFÄHRLICH';
+    sub.textContent = 'Hohe Betrugswahrscheinlichkeit';
+  } else if (s === 'GELB') {
+    icon.textContent = '⚠️';
+    label.textContent = 'VERDÄCHTIG';
+    sub.textContent = 'Bitte sorgfältig prüfen';
+  } else {
+    icon.textContent = '✅';
+    label.textContent = 'UNAUFFÄLLIG';
+    sub.textContent = 'Keine offensichtlichen Warnsignale';
+  }
+
+  setTimeout(() => {
+    fill.style.width = risiko.score + '%';
+    slbl.textContent = `Risiko-Score: ${risiko.score} / 100`;
+  }, 100);
+
+  wl.innerHTML = (risiko.punkte || []).map(p =>
+    `<div class="warn-item"><i class="fas fa-triangle-exclamation"></i> ${p}</div>`
+  ).join('');
+}
+
+function renderKarten(data) {
+  // WHOIS
+  const w = data.whois;
+  document.getElementById('whois-karte').innerHTML =
+    row('Domain', data.domain) +
+    row('Alter', alterText(w.alter_tage)) +
+    row('Registrar', (w.registrar || '—').substring(0, 28)) +
+    row('Status', w.fehler ? 'Fehler' : 'OK', w.fehler ? 'err' : 'ok');
+
+  // IP
+  const ip = data.ip;
+  document.getElementById('ip-karte').innerHTML =
+    row('IP-Adresse', ip.ip || '—') +
+    row('Land', ip.land || '—') +
+    row('Anbieter', (ip.anbieter || '—').substring(0, 28)) +
+    row('Cloudflare', ip.cloudflare ? 'Ja' : 'Nein', ip.cloudflare ? 'warn' : 'ok');
+
+  // Impressum
+  const im = data.impressum;
+  document.getElementById('impressum-karte').innerHTML =
+    row('Impressum', im.impressum ? 'Gefunden' : 'Fehlt', im.impressum ? 'ok' : 'err') +
+    row('Datenschutz', im.datenschutz ? 'Gefunden' : 'Fehlt', im.datenschutz ? 'ok' : 'err') +
+    row('HTTP-Status', im.status || '—');
+
+  // Scam
+  const sc = data.scam;
+  document.getElementById('scam-karte').innerHTML =
+    row('Blacklist', sc.treffer ? 'TREFFER' : 'Kein Treffer', sc.treffer ? 'err' : 'ok') +
+    row('Keyword', sc.grund || sc.warnung || '—') +
+    row('Bewertung', sc.treffer ? 'Bekannter Scam' : (sc.warnung ? 'Verdächtig' : 'Unauffällig'));
+
+  // Recherche-Links
+  const links = data.links;
+  document.getElementById('recherche-btns').innerHTML = `
+    <a class="btn-ext" href="${links.virustotal}" target="_blank"><i class="fas fa-virus-slash"></i> VirusTotal-Scan</a>
+    <a class="btn-ext" href="${links.bafin}" target="_blank"><i class="fas fa-landmark"></i> BaFin-Warnliste</a>
+    <a class="btn-ext" href="${links.trustpilot}" target="_blank"><i class="fas fa-star-half-stroke"></i> Trustpilot</a>
+    <a class="btn-ext" href="${links.whois_web}" target="_blank"><i class="fas fa-circle-info"></i> WHOIS-Detail</a>
+    <a class="btn-ext" href="https://web.archive.org/web/*/${data.domain}" target="_blank"><i class="fas fa-clock-rotate-left"></i> Wayback Machine</a>
+    <a class="btn-ext" href="https://www.google.com/search?q=%22${encodeURIComponent(data.domain)}%22+Betrug+Erfahrungen" target="_blank"><i class="fab fa-google"></i> Google-Recherche</a>
+  `;
+}
+
+function renderBeschreibung(beschr) {
+  const sec = document.getElementById('beschreibung-section');
+  if (!beschr) { sec.style.display = 'none'; return; }
+
+  document.getElementById('beschr-titel').textContent = beschr.titel || '';
+  document.getElementById('beschr-was').textContent = beschr.was || '';
+  document.getElementById('beschr-hinweis').textContent = beschr.hinweis || '';
+
+  const ol = document.getElementById('beschr-wie');
+  ol.innerHTML = (beschr.wie || []).map(s => `<li>${s}</li>`).join('');
+
+  sec.style.display = 'block';
+}
+
+async function startScan() {
+  const url = document.getElementById('url-input').value.trim();
+  if (!url) {
+    alert('Bitte eine URL eingeben.');
+    return;
+  }
+
+  // Reset
+  document.getElementById('error-box').style.display = 'none';
+  document.getElementById('ampel-section').style.display = 'none';
+  document.getElementById('beschreibung-section').style.display = 'none';
+  document.getElementById('karten-section').style.display = 'none';
+  document.getElementById('loader').style.display = 'block';
+  document.getElementById('scan-btn').disabled = true;
+  startLoader();
+
+  try {
+    const res = await fetch('/api/analyse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }),
+    });
+
+    if (!res.ok) throw new Error(`Server-Fehler: ${res.status}`);
+    const data = await res.json();
+
+    stopLoader();
+    document.getElementById('loader').style.display = 'none';
+
+    renderAmpel(data.risiko);
+    renderBeschreibung(data.beschreibung);
+    renderKarten(data);
+
+    document.getElementById('ampel-section').style.display = 'block';
+    document.getElementById('karten-section').style.display = 'block';
+  } catch (err) {
+    stopLoader();
+    document.getElementById('loader').style.display = 'none';
+    const eb = document.getElementById('error-box');
+    eb.style.display = 'block';
+    eb.innerHTML = `<i class="fas fa-circle-xmark"></i> Analyse-Fehler: ${err.message}`;
+  } finally {
+    document.getElementById('scan-btn').disabled = false;
+  }
+}
+
+// Enter-Taste
+document.getElementById('url-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startScan();
+});
+</script>
+</body>
+</html>
